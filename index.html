@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de Mezcla e Inyección para Pernos</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --soft: #1f2937;
+      --line: #334155;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent2: #f59e0b;
+      --ok: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0b1220, #111827 60%, #172554);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.95);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(0,0,0,.28);
+      overflow: hidden;
+    }
+    .card h1, .card h2, .card h3, .card p { margin: 0; }
+    .head {
+      padding: 22px 22px 10px;
+    }
+    .head h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+    .head p {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(37, 99, 235, .18);
+      color: #bfdbfe;
+      border: 1px solid rgba(96,165,250,.3);
+      margin-bottom: 10px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 0 22px 22px;
+    }
+    .mini {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .mini .k {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+    .mini .v {
+      font-size: 24px;
+      font-weight: 700;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+    }
+    .section {
+      padding: 20px 22px 22px;
+      border-top: 1px solid rgba(148,163,184,.12);
+    }
+    .section h2 {
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 13px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+    input, select {
+      width: 100%;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 12px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: #60a5fa;
+      box-shadow: 0 0 0 3px rgba(96,165,250,.12);
+    }
+    .result-list {
+      display: grid;
+      gap: 12px;
+    }
+    .result {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .result .name {
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .result .val {
+      font-weight: 800;
+      font-size: 20px;
+      text-align: right;
+    }
+    .highlight {
+      border-left: 5px solid var(--accent2);
+      background: rgba(245, 158, 11, .08);
+    }
+    .ok {
+      border-left: 5px solid var(--ok);
+      background: rgba(22, 163, 74, .08);
+    }
+    .formula {
+      font-family: Consolas, monospace;
+      background: #0b1220;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #dbeafe;
+      line-height: 1.5;
+    }
+    .footer-note {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .primary { background: var(--accent); color: white; }
+    .secondary { background: #1e293b; color: var(--text); border: 1px solid var(--line); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border-bottom: 1px solid rgba(148,163,184,.18);
+      padding: 10px 8px;
+      text-align: left;
+    }
+    th { color: #cbd5e1; }
+    td:last-child, th:last-child { text-align: right; }
+    @media (max-width: 900px) {
+      .hero, .grid, .form-grid, .summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="card">
+        <div class="head">
+          <div class="badge">ASEFORTMEC · Cálculo de inyección</div>
+          <h1>Calculadora de mezcla para pernos</h1>
+          <p>Calcula volumen de inyección, metros equivalentes, consumo de mezcla y cantidad de sacos considerando rechazo o sobreconsumo. Viene con desplegables de diámetro de perforación y largo de perno.</p>
+        </div>
+        <div class="summary">
+          <div class="mini">
+            <div class="k">Litros por perno</div>
+            <div class="v" id="heroLitrosPerno">0.00</div>
+          </div>
+          <div class="mini">
+            <div class="k">Total mezcla</div>
+            <div class="v" id="heroTotalLitros">0.00</div>
+          </div>
+          <div class="mini">
+            <div class="k">Sacos estimados</div>
+            <div class="v" id="heroSacos">0.00</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section">
+          <h2>Fórmula usada</h2>
+          <div class="formula">
+Volumen anular por perno = π/4 × (D² perforación − D² perno) × Largo
+
+Donde:
+- diámetros en metros
+- resultado en m³
+- 1 m³ = 1000 litros
+
+Con rechazo:
+Volumen final = Volumen teórico × (1 + rechazo %)
+          </div>
+          <div class="footer-note">El cálculo considera el espacio anular entre el perno y la perforación. Puedes sumar un largo extra si deseas contemplar collarín, pérdida o sobreinyección.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="section">
+          <h2>1) Datos de perforación y producción</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cantidadPernos">Cantidad de pernos</label>
+              <input id="cantidadPernos" type="number" min="1" step="1" value="1" />
+            </div>
+            <div class="field">
+              <label for="largoPerno">Largo perno (m)</label>
+              <select id="largoPerno">
+                <option value="2.35">2.35</option>
+                <option value="2.85">2.85</option>
+                <option value="3.35" selected>3.35</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="diametroPerno">Diámetro perno (mm)</label>
+              <input id="diametroPerno" type="number" min="0" step="0.1" value="25" />
+            </div>
+            <div class="field">
+              <label for="diametroPerforacion">Diámetro perforación (mm)</label>
+              <select id="diametroPerforacion">
+                <option value="45" selected>45</option>
+                <option value="51">51</option>
+                <option value="64">64</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="rechazo">Rechazo / sobreconsumo (%)</label>
+              <input id="rechazo" type="number" min="0" step="0.1" value="10" />
+            </div>
+            <div class="field">
+              <label for="extraLargo">Largo extra por pérdidas (m por perno)</label>
+              <input id="extraLargo" type="number" min="0" step="0.01" value="0.00" />
+            </div>
+          </div>
+          <div class="btns">
+            <button class="primary" onclick="calcular()">Calcular</button>
+            <button class="secondary" onclick="presetUsuario()">Cargar base</button>
+            <button class="secondary" onclick="window.print()">Imprimir / Guardar PDF</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>2) Dosificación de mezcla</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="cementoSaco">Cemento por batch o saco (kg)</label>
+              <input id="cementoSaco" type="number" min="0" step="0.01" value="25" />
+            </div>
+            <div class="field">
+              <label for="aguaBatch">Agua por batch (L)</label>
+              <input id="aguaBatch" type="number" min="0" step="0.01" value="8.13" />
+            </div>
+            <div class="field">
+              <label for="rendimientoBatch">Rendimiento mezcla por batch (L)</label>
+              <input id="rendimientoBatch" type="number" min="0" step="0.01" value="14.88" />
+            </div>
+            <div class="field">
+              <label for="wc">Relación A/C informativa</label>
+              <input id="wc" type="number" min="0" step="0.001" value="0.325" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section">
+          <h2>Resultados</h2>
+          <div class="result-list">
+            <div class="result">
+              <div><div class="name">Área anular</div></div>
+              <div class="val" id="areaAnular">0.0000 m²</div>
+            </div>
+            <div class="result">
+              <div><div class="name">Litros teóricos por perno</div></div>
+              <div class="val" id="litrosTeoricos">0.00 L</div>
+            </div>
+            <div class="result highlight">
+              <div><div class="name">Litros reales por perno con rechazo</div></div>
+              <div class="val" id="litrosReales">0.00 L</div>
+            </div>
+            <div class="result">
+              <div><div class="name">Metros equivalentes inyectados</div></div>
+              <div class="val" id="metrosEq">0.00 m</div>
+            </div>
+            <div class="result ok">
+              <div><div class="name">Mezcla total requerida</div></div>
+              <div class="val" id="mezclaTotal">0.00 L</div>
+            </div>
+            <div class="result">
+              <div><div class="name">Batches / sacos requeridos</div></div>
+              <div class="val" id="sacosReq">0.00</div>
+            </div>
+            <div class="result">
+              <div><div class="name">Cemento total</div></div>
+              <div class="val" id="cementoTotal">0.00 kg</div>
+            </div>
+            <div class="result">
+              <div><div class="name">Agua total</div></div>
+              <div class="val" id="aguaTotal">0.00 L</div>
+            </div>
+          </div>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Valor</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Diámetro perforación</td>
+                <td id="tablaDp">45 mm</td>
+              </tr>
+              <tr>
+                <td>Diámetro perno</td>
+                <td id="tablaDperno">25 mm</td>
+              </tr>
+              <tr>
+                <td>Largo considerado por perno</td>
+                <td id="tablaLargo">3.35 m</td>
+              </tr>
+              <tr>
+                <td>Cantidad de pernos</td>
+                <td id="tablaCantidad">1</td>
+              </tr>
+              <tr>
+                <td>Rechazo aplicado</td>
+                <td id="tablaRechazo">10 %</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function n(id) {
+      return parseFloat(document.getElementById(id).value) || 0;
+    }
+
+    function fmt(num, dec = 2) {
+      return Number(num).toLocaleString('es-CL', {
+        minimumFractionDigits: dec,
+        maximumFractionDigits: dec
+      });
+    }
+
+    function presetUsuario() {
+      document.getElementById('cantidadPernos').value = 1;
+      document.getElementById('largoPerno').value = 3.35;
+      document.getElementById('diametroPerno').value = 25;
+      document.getElementById('diametroPerforacion').value = 45;
+      document.getElementById('rechazo').value = 10;
+      document.getElementById('extraLargo').value = 0;
+      document.getElementById('cementoSaco').value = 25;
+      document.getElementById('aguaBatch').value = 8.13;
+      document.getElementById('rendimientoBatch').value = 14.88;
+      document.getElementById('wc').value = 0.325;
+      calcular();
+    }
+
+    function calcular() {
+      const cantidad = n('cantidadPernos');
+      const largo = n('largoPerno') + n('extraLargo');
+      const dPerno = n('diametroPerno') / 1000;
+      const dPerf = n('diametroPerforacion') / 1000;
+      const rechazo = n('rechazo') / 100;
+      const cementoSaco = n('cementoSaco');
+      const aguaBatch = n('aguaBatch');
+      const rendimientoBatch = n('rendimientoBatch');
+
+      if (dPerf <= dPerno || largo <= 0 || rendimientoBatch <= 0 || cantidad <= 0) {
+        alert('Revisa los datos: la perforación debe ser mayor al perno, el largo y rendimiento deben ser mayores a 0.');
+        return;
+      }
+
+      const areaAnular = Math.PI / 4 * (Math.pow(dPerf, 2) - Math.pow(dPerno, 2));
+      const volumenM3Perno = areaAnular * largo;
+      const litrosTeoricosPerno = volumenM3Perno * 1000;
+      const litrosRealesPerno = litrosTeoricosPerno * (1 + rechazo);
+      const litrosTotales = litrosRealesPerno * cantidad;
+      const metrosEq = largo * cantidad;
+
+      const batches = litrosTotales / rendimientoBatch;
+      const cementoTotal = batches * cementoSaco;
+      const aguaTotal = batches * aguaBatch;
+
+      document.getElementById('areaAnular').textContent = `${fmt(areaAnular, 4)} m²`;
+      document.getElementById('litrosTeoricos').textContent = `${fmt(litrosTeoricosPerno, 2)} L`;
+      document.getElementById('litrosReales').textContent = `${fmt(litrosRealesPerno, 2)} L`;
+      document.getElementById('metrosEq').textContent = `${fmt(metrosEq, 2)} m`;
+      document.getElementById('mezclaTotal').textContent = `${fmt(litrosTotales, 2)} L`;
+      document.getElementById('sacosReq').textContent = fmt(batches, 2);
+      document.getElementById('cementoTotal').textContent = `${fmt(cementoTotal, 2)} kg`;
+      document.getElementById('aguaTotal').textContent = `${fmt(aguaTotal, 2)} L`;
+
+      document.getElementById('heroLitrosPerno').textContent = fmt(litrosRealesPerno, 2);
+      document.getElementById('heroTotalLitros').textContent = fmt(litrosTotales, 2);
+      document.getElementById('heroSacos').textContent = fmt(batches, 2);
+
+      document.getElementById('tablaDp').textContent = `${fmt(n('diametroPerforacion'), 0)} mm`;
+      document.getElementById('tablaDperno').textContent = `${fmt(n('diametroPerno'), 1)} mm`;
+      document.getElementById('tablaLargo').textContent = `${fmt(largo, 2)} m`;
+      document.getElementById('tablaCantidad').textContent = fmt(cantidad, 0);
+      document.getElementById('tablaRechazo').textContent = `${fmt(n('rechazo'), 1)} %`;
+    }
+
+    document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', calcular));
+    calcular();
+  </script>
+</body>
+</html>
